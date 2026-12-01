@@ -38,7 +38,8 @@ class _ChoiceDetailScreenState extends State<ChoiceDetailScreen> {
 
     if (widget.scenario.isDiscreteTrial && option.isCorrect != true) {
       setState(() {
-        _showHint = true;
+        // Esconde a dica inferior enquanto o pop-up estiver aberto.
+        _showHint = false;
         _usedHint = true;
         _incorrectAttempts++;
       });
@@ -47,6 +48,8 @@ class _ChoiceDetailScreenState extends State<ChoiceDetailScreen> {
         message: widget.scenario.hint ?? 'Olhe os valores e tente de novo.',
         isHint: true,
       );
+      if (!mounted) return;
+      setState(() => _showHint = true);
       return;
     }
 
@@ -325,8 +328,6 @@ class _ChoiceDetailScreenState extends State<ChoiceDetailScreen> {
                     const SizedBox(height: 16),
                     ...scenario.options.map((option) => _ChoiceOptionButton(
                           option: option,
-                          isDiscreteTrial: scenario.isDiscreteTrial,
-                          showHint: _showHint,
                           onPressed: () => _selectOption(option),
                         )),
                     if (_showHint) ...[
@@ -369,30 +370,22 @@ class _ChoiceDetailScreenState extends State<ChoiceDetailScreen> {
 
 class _ChoiceOptionButton extends StatelessWidget {
   final ChoiceOption option;
-  final bool isDiscreteTrial;
-  final bool showHint;
   final VoidCallback onPressed;
 
   const _ChoiceOptionButton({
     required this.option,
-    required this.isDiscreteTrial,
-    required this.showHint,
     required this.onPressed,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isHighlighted =
-        isDiscreteTrial && showHint && option.isCorrect == true;
-
     return Semantics(
       button: true,
       label: option.label,
-      selected: isHighlighted,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: Material(
-          color: isHighlighted ? AppColors.primaryLight : AppColors.surface,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(18),
           child: InkWell(
             borderRadius: BorderRadius.circular(18),
@@ -403,7 +396,7 @@ class _ChoiceOptionButton extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                  color: isHighlighted ? AppColors.primary : AppColors.border,
+                  color: AppColors.border,
                   width: 2,
                 ),
               ),
@@ -411,11 +404,6 @@ class _ChoiceOptionButton extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  if (isHighlighted) ...[
-                    const Icon(Icons.check_circle_outline,
-                        color: AppColors.primary),
-                    const SizedBox(width: 8),
-                  ],
                   Flexible(
                     child: Text(
                       option.label,

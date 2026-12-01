@@ -6,6 +6,7 @@ import 'package:mercadinho_matematico/data/mock_data.dart';
 import 'package:mercadinho_matematico/models/user_profile.dart';
 import 'package:mercadinho_matematico/providers/user_progress_provider.dart';
 import 'package:mercadinho_matematico/screens/choices/choice_detail_screen.dart';
+import 'package:mercadinho_matematico/theme/app_theme.dart';
 
 import 'support/memory_user_storage.dart';
 
@@ -157,16 +158,38 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.byIcon(Icons.check_circle_outline), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Card && widget.color == AppColors.secondaryLight,
+      ),
+      findsNothing,
+    );
+
     await tester.ensureVisible(find.text('💵 Cédula de R\$ 10'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('💵 Cédula de R\$ 10'));
     await tester.pumpAndSettle();
     expect(find.text('Ops! Tente de novo!'), findsOneWidget);
     expect(find.text('Vou tentar de novo!'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle_outline), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Card && widget.color == AppColors.secondaryLight,
+      ),
+      findsNothing,
+    );
     expect(progress.profile.score, 0);
     await tester.tap(find.text('Vou tentar de novo!'));
     await tester.pumpAndSettle();
     expect(find.text('Escolha a resposta:'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle_outline), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Card && widget.color == AppColors.secondaryLight,
+      ),
+      findsOneWidget,
+    );
 
     await tester.ensureVisible(find.text('💵 Cédula de R\$ 5'));
     await tester.pumpAndSettle();
