@@ -74,7 +74,7 @@ class _MathExerciseScreenState extends State<MathExerciseScreen> {
           _independentCorrectAnswers++;
         }
       } else {
-        _showHint = true;
+        _showHint = false;
         _usedHint = true;
         _incorrectAttempts++;
       }
@@ -86,12 +86,12 @@ class _MathExerciseScreenState extends State<MathExerciseScreen> {
     }
   }
 
-  void _showErrorDialog() {
+  Future<void> _showErrorDialog() async {
     final profile = context.read<UserProgressProvider>().profile;
     final AppAvatar? avatar =
         profile.avatarChosen ? AppAvatar.byId(profile.avatarId) : null;
 
-    showDialog<void>(
+    await showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (_) => MathErrorDialog(
@@ -99,6 +99,9 @@ class _MathExerciseScreenState extends State<MathExerciseScreen> {
         hint: _currentQuestion.hint,
       ),
     );
+
+    if (!mounted) return;
+    setState(() => _showHint = true);
   }
 
   Future<void> _nextQuestion() async {
