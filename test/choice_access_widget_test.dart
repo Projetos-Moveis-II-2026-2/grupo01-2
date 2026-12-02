@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
@@ -132,7 +132,8 @@ void main() {
     await progress.load();
     await _showScenario(tester, progress);
 
-    await tester.ensureVisible(find.text('Guardar para comprar algo mais caro depois'));
+    await tester
+        .ensureVisible(find.text('Guardar para comprar algo mais caro depois'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Guardar para comprar algo mais caro depois'));
     await tester.pumpAndSettle();
@@ -155,8 +156,7 @@ void main() {
     expect(progress.profile.score, 10);
   });
 
-  testWidgets('erro objetivo exibe dica e mantém a tentativa',
-      (tester) async {
+  testWidgets('erro objetivo exibe dica e mantém a tentativa', (tester) async {
     final scenario = MockData.choiceEasy.first;
     final storage = MemoryUserStorage()
       ..saved = UserProfile.initial.copyWith(
@@ -225,7 +225,8 @@ void main() {
     final progress = UserProgressProvider(storage: storage);
     await progress.load();
     await _showScenario(tester, progress);
-    await tester.ensureVisible(find.text('Guardar para comprar algo mais caro depois'));
+    await tester
+        .ensureVisible(find.text('Guardar para comprar algo mais caro depois'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Guardar para comprar algo mais caro depois'));
     await tester.pumpAndSettle();

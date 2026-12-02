@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/app_avatar.dart';
@@ -59,8 +59,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       helpText: 'Escolha a data de aniversário',
     );
     if (selected == null || !mounted) return;
-    _birthDateController.text =
-        '${selected.day.toString().padLeft(2, '0')}/'
+    _birthDateController.text = '${selected.day.toString().padLeft(2, '0')}/'
         '${selected.month.toString().padLeft(2, '0')}/'
         '${selected.year}';
   }
@@ -129,7 +128,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         color: avatar.backgroundColor,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: isSelected ? AppColors.primary : Colors.transparent,
+                          color: isSelected
+                              ? AppColors.primary
+                              : Colors.transparent,
                           width: 3,
                         ),
                       ),

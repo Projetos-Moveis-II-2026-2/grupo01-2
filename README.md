@@ -106,6 +106,24 @@ flutter create --platforms=android,ios,windows,chrome .
 flutter pub get
 ```
 
+## Android: APK e AAB
+
+- **APK** (`mercadinho-matematico-release.apk`): pacote instalável para
+  testes e instalação direta em dispositivos Android.
+- **AAB** (`mercadinho-matematico-playstore.aab`): Android App Bundle,
+  formato usado para enviar o aplicativo à Google Play.
+
+Os dois arquivos gerados ficam na raiz do projeto. Para gerá-los novamente:
+
+```powershell
+flutter build apk --release
+flutter build appbundle --release
+```
+
+Os arquivos atuais estão assinados com a chave de debug. Antes de publicar na
+Google Play, configure uma chave de upload e substitua o `applicationId`
+provisório em `android/app/build.gradle.kts` por um identificador definitivo.
+
 ## Validação
 
 Para verificar o código e executar todos os testes:

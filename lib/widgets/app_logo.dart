@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 
 /// Logo/mascote do MercaMática (a abelha do rascunho enviado), desenhado
@@ -33,7 +33,8 @@ class AppLogo extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.reward,
               borderRadius: BorderRadius.circular(size),
-              border: Border.all(color: AppColors.textPrimary, width: size * 0.02),
+              border:
+                  Border.all(color: AppColors.textPrimary, width: size * 0.02),
             ),
             child: Center(
               child: Text(

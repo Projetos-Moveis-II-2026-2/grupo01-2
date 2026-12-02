@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 
@@ -50,7 +50,8 @@ class AuthPageLayout extends StatelessWidget {
                             fit: BoxFit.fitWidth,
                             // O asset real pode ser substituído aqui sem
                             // alterar a estrutura da tela.
-                            errorBuilder: (_, __, ___) => const _AuthImagePlaceholder(),
+                            errorBuilder: (_, __, ___) =>
+                                const _AuthImagePlaceholder(),
                           ),
                           SizedBox(height: screenWidth * 0.06),
                         ] else
@@ -62,7 +63,8 @@ class AuthPageLayout extends StatelessWidget {
                             margin: EdgeInsets.only(left: panelLeft),
                             padding: const EdgeInsets.fromLTRB(24, 58, 24, 116),
                             constraints: BoxConstraints(
-                              minHeight: math.max(560, constraints.maxHeight * 0.74),
+                              minHeight:
+                                  math.max(560, constraints.maxHeight * 0.74),
                             ),
                             decoration: BoxDecoration(
                               color: AppColors.surface,
@@ -124,7 +126,8 @@ class _AuthClouds extends StatelessWidget {
 class _CloudPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = AppColors.primaryLight.withValues(alpha: 0.5);
+    final paint = Paint()
+      ..color = AppColors.primaryLight.withValues(alpha: 0.5);
     final width = size.width;
 
     _drawCloud(

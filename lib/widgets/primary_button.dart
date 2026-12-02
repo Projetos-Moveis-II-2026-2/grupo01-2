@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Botão grande e de alto contraste, reutilizado em todo o app para manter
 /// a interface previsível (poucos estilos diferentes de botão).

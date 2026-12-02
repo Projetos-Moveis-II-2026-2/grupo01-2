@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/app_avatar.dart';
 import '../theme/app_theme.dart';
@@ -38,8 +38,8 @@ class MathErrorDialog extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 42,
-                backgroundColor: avatar?.backgroundColor ??
-                    AppColors.secondaryLight,
+                backgroundColor:
+                    avatar?.backgroundColor ?? AppColors.secondaryLight,
                 child: avatar == null
                     ? const Icon(
                         Icons.lightbulb_rounded,

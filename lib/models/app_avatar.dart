@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Representação de um avatar disponível para o perfil do usuário.
 class AppAvatar {

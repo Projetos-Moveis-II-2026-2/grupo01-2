@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
 import '../../widgets/app_header.dart';
@@ -97,8 +97,7 @@ class ChoicesHomeScreen extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline,
-                        color: AppColors.secondary),
+                    const Icon(Icons.info_outline, color: AppColors.secondary),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
