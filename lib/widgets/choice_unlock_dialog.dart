@@ -6,8 +6,13 @@ import '../theme/app_theme.dart';
 /// Apenas comunica a escolha: o débito continua no UserProgressProvider.
 class ChoiceUnlockDialog extends StatelessWidget {
   final int balance;
+  final int cost;
 
-  const ChoiceUnlockDialog({super.key, required this.balance});
+  const ChoiceUnlockDialog({
+    super.key,
+    required this.balance,
+    required this.cost,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +61,7 @@ class ChoiceUnlockDialog extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Custa 1 ficha!',
+                  'Custa $cost ${cost == 1 ? 'ficha' : 'fichas'}!',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
@@ -93,7 +98,7 @@ class ChoiceUnlockDialog extends StatelessWidget {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('Usar 1 ficha'),
+                child: Text('Usar $cost ${cost == 1 ? 'ficha' : 'fichas'}'),
               ),
             ),
             const SizedBox(height: 2),

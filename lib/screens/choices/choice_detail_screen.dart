@@ -121,16 +121,22 @@ class _ChoiceDetailScreenState extends State<ChoiceDetailScreen> {
   Future<void> _confirmUnlock() async {
     if (_isUnlocking) return;
     final progress = context.read<UserProgressProvider>();
+    final cost = UserProgressProvider.choiceUnlockCostFor(widget.scenario.id);
     if (progress.isChoiceUnlocked(widget.scenario.id)) return;
     if (!progress.isReady || progress.isChoiceUnlockInProgress) return;
-    if (progress.tokenBalance < UserProgressProvider.choiceUnlockCost) {
-      _showUnlockMessage('Você precisa de 1 ficha para desbloquear.');
+    if (progress.tokenBalance < cost) {
+      _showUnlockMessage(
+        'Você precisa de $cost ${cost == 1 ? 'ficha' : 'fichas'} para desbloquear.',
+      );
       return;
     }
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (_) => ChoiceUnlockDialog(balance: progress.tokenBalance),
+      builder: (_) => ChoiceUnlockDialog(
+        balance: progress.tokenBalance,
+        cost: cost,
+      ),
     );
     if (!mounted || confirmed != true) return;
 
@@ -141,7 +147,10 @@ class _ChoiceDetailScreenState extends State<ChoiceDetailScreen> {
 
     switch (result) {
       case ChoiceUnlockResult.unlocked:
-        _showUnlockMessage('Situação desbloqueada! Você usou 1 ficha.');
+        _showUnlockMessage(
+          'Situação desbloqueada! Você usou $cost '
+          '${cost == 1 ? 'ficha' : 'fichas'}.',
+        );
         break;
       case ChoiceUnlockResult.alreadyUnlocked:
         // O Consumer exibirá a atividade sem cobrar novamente.
@@ -183,9 +192,9 @@ class _ChoiceDetailScreenState extends State<ChoiceDetailScreen> {
   }
 
   Widget _buildLockedContent(UserProgressProvider progress) {
-    final hasTokens =
-        progress.tokenBalance >= UserProgressProvider.choiceUnlockCost;
     final scenario = widget.scenario;
+    final cost = UserProgressProvider.choiceUnlockCostFor(scenario.id);
+    final hasTokens = progress.tokenBalance >= cost;
     final canUnlock =
         progress.isReady && !progress.isChoiceUnlockInProgress && !_isUnlocking;
 
@@ -217,9 +226,8 @@ class _ChoiceDetailScreenState extends State<ChoiceDetailScreen> {
                         size: 38, color: AppColors.textSecondary),
                     const SizedBox(height: 8),
                     Text(
-                      hasTokens
-                          ? 'Esta atividade custa 1 ficha.'
-                          : 'Suas fichas acabaram! Que tal praticar Matemática?',
+                      'Esta atividade custa $cost '
+                      '${cost == 1 ? 'ficha' : 'fichas'}.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyLarge,
                     ),
@@ -238,7 +246,10 @@ class _ChoiceDetailScreenState extends State<ChoiceDetailScreen> {
                 onPressed: canUnlock ? _confirmUnlock : null,
                 icon: const Icon(Icons.monetization_on_rounded),
                 label: Text(
-                    _isUnlocking ? 'Desbloqueando...' : 'Jogar por 1 ficha'),
+                  _isUnlocking
+                      ? 'Desbloqueando...'
+                      : 'Jogar por $cost ${cost == 1 ? 'ficha' : 'fichas'}',
+                ),
               )
             else
               ElevatedButton.icon(

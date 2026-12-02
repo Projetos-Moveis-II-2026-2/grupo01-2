@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 import 'package:mercadinho_matematico/data/mock_data.dart';
+import 'package:mercadinho_matematico/models/choice_scenario.dart';
 import 'package:mercadinho_matematico/models/user_profile.dart';
 import 'package:mercadinho_matematico/providers/user_progress_provider.dart';
 import 'package:mercadinho_matematico/screens/choices/choice_detail_screen.dart';
@@ -18,15 +19,15 @@ Future<UserProgressProvider> _providerWithBalance(int balance) async {
   return progress;
 }
 
-Future<void> _showScenario(
-  WidgetTester tester,
-  UserProgressProvider progress,
-) async {
+Future<void> _showScenario(WidgetTester tester, UserProgressProvider progress,
+    {ChoiceScenario? scenario}) async {
   await tester.pumpWidget(
     ChangeNotifierProvider.value(
       value: progress,
       child: MaterialApp(
-        home: ChoiceDetailScreen(scenario: MockData.choiceMedium.first),
+        home: ChoiceDetailScreen(
+          scenario: scenario ?? MockData.choiceMedium.first,
+        ),
       ),
     ),
   );
@@ -34,32 +35,45 @@ Future<void> _showScenario(
 }
 
 void main() {
-  testWidgets('cenário bloqueado não exibe opções antes da compra',
+  testWidgets('cenário médio exige duas fichas para desbloquear',
       (tester) async {
     final progress = await _providerWithBalance(1);
     await _showScenario(tester, progress);
 
     expect(find.text('O que você faria?'), findsNothing);
-    expect(find.text('Jogar por 1 ficha'), findsOneWidget);
+    expect(find.text('Esta atividade custa 2 fichas.'), findsOneWidget);
+    expect(find.text('Jogar por 2 fichas'), findsNothing);
     expect(progress.tokenBalance, 1);
   });
 
-  testWidgets('confirmação debita uma ficha e libera as opções',
+  testWidgets('cenário difícil mostra o custo de três fichas', (tester) async {
+    final progress = await _providerWithBalance(2);
+    await _showScenario(
+      tester,
+      progress,
+      scenario: MockData.choiceHard.first,
+    );
+
+    expect(find.text('Esta atividade custa 3 fichas.'), findsOneWidget);
+    expect(find.text('Jogar por 3 fichas'), findsNothing);
+  });
+
+  testWidgets('confirmação debita duas fichas e libera as opções',
       (tester) async {
     final progress = await _providerWithBalance(2);
     await _showScenario(tester, progress);
 
-    await tester.tap(find.text('Jogar por 1 ficha'));
+    await tester.tap(find.text('Jogar por 2 fichas'));
     await tester.pumpAndSettle();
     expect(find.text('Vamos jogar?'), findsOneWidget);
-    expect(find.text('Custa 1 ficha!'), findsOneWidget);
+    expect(find.text('Custa 2 fichas!'), findsOneWidget);
     expect(find.text('Você tem 2 fichas.'), findsOneWidget);
     expect(progress.tokenBalance, 2);
 
-    await tester.tap(find.text('Usar 1 ficha'));
+    await tester.tap(find.text('Usar 2 fichas'));
     await tester.pumpAndSettle();
 
-    expect(progress.tokenBalance, 1);
+    expect(progress.tokenBalance, 0);
     expect(progress.isChoiceUnlocked('choice_gift'), isTrue);
     expect(find.text('O que você faria?'), findsOneWidget);
   });
@@ -69,7 +83,7 @@ void main() {
     final progress = await _providerWithBalance(2);
     await _showScenario(tester, progress);
 
-    await tester.tap(find.text('Jogar por 1 ficha'));
+    await tester.tap(find.text('Jogar por 2 fichas'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Agora não'));
     await tester.pumpAndSettle();
@@ -83,7 +97,7 @@ void main() {
     final progress = await _providerWithBalance(0);
     await _showScenario(tester, progress);
 
-    expect(find.text('Jogar por 1 ficha'), findsNothing);
+    expect(find.text('Jogar por 2 fichas'), findsNothing);
     expect(find.text('Ganhar fichas na Matemática'), findsOneWidget);
     expect(find.text('O que você faria?'), findsNothing);
 

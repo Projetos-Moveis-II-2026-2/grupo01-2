@@ -20,7 +20,6 @@ class UserProgressProvider extends ChangeNotifier {
   static const independentAnswerPoints = 10;
   static const assistedAnswerPoints = 5;
   static const tokensPerMathCorrectAnswer = 1;
-  static const choiceUnlockCost = 1;
 
   /// Apenas Matemática Básica concede fichas nesta etapa.
   static const mathActivityIds = <String>{
@@ -43,27 +42,43 @@ class UserProgressProvider extends ChangeNotifier {
   }
 
   /// Cenários válidos que podem ser desbloqueados mediante fichas.
-  static const choiceActivityIds = <String>{
-    // Mercadinho — Fácil
+  static const choiceEasyActivityIds = <String>{
     'choice_price_note',
     'choice_coin_easy',
     'choice_note_10',
     'choice_coin_bread',
     'choice_two_notes',
     'choice_enough_money',
-    // Mercadinho — Médio
+  };
+
+  static const choiceMediumActivityIds = <String>{
     'choice_gift',
     'choice_promotion',
     'choice_shopping_list',
     'choice_compare_brands',
     'choice_change_check',
-    // Mercadinho — Difícil
+  };
+
+  static const choiceHardActivityIds = <String>{
     'choice_month_end',
     'choice_budget',
     'choice_saving_goal',
     'choice_cash_discount',
     'choice_snack_vs_cook',
   };
+
+  static const choiceActivityIds = <String>{
+    ...choiceEasyActivityIds,
+    ...choiceMediumActivityIds,
+    ...choiceHardActivityIds,
+  };
+
+  static int choiceUnlockCostFor(String activityId) {
+    if (choiceEasyActivityIds.contains(activityId)) return 1;
+    if (choiceMediumActivityIds.contains(activityId)) return 2;
+    if (choiceHardActivityIds.contains(activityId)) return 3;
+    throw ArgumentError.value(activityId, 'activityId', 'Invalid choice ID');
+  }
 
   static const activityIds = <String>{
     ...mathActivityIds,
@@ -95,12 +110,13 @@ class UserProgressProvider extends ChangeNotifier {
         _profile.activityHistory.any((r) => r.activityId == activityId);
   }
 
-  /// Debita uma única ficha e só libera o cenário se o salvamento funcionar.
+  /// Debita o custo do cenário e só libera se o salvamento funcionar.
   /// A validação e o débito ficam centralizados aqui, não nas telas.
   Future<ChoiceUnlockResult> unlockChoice(String activityId) async {
     if (!choiceActivityIds.contains(activityId)) {
       return ChoiceUnlockResult.invalidChoice;
     }
+    final cost = choiceUnlockCostFor(activityId);
     if (!_isReady) return ChoiceUnlockResult.notReady;
     if (isChoiceUnlocked(activityId)) {
       return ChoiceUnlockResult.alreadyUnlocked;
@@ -108,7 +124,7 @@ class UserProgressProvider extends ChangeNotifier {
     if (_isChoiceUnlockInProgress) {
       return ChoiceUnlockResult.inProgress;
     }
-    if (_profile.tokenBalance < choiceUnlockCost) {
+    if (_profile.tokenBalance < cost) {
       return ChoiceUnlockResult.insufficientTokens;
     }
 
@@ -116,7 +132,7 @@ class UserProgressProvider extends ChangeNotifier {
     notifyListeners();
 
     final updated = _profile.copyWith(
-      tokenBalance: _profile.tokenBalance - choiceUnlockCost,
+      tokenBalance: _profile.tokenBalance - cost,
       unlockedChoiceIds: {
         ..._profile.unlockedChoiceIds,
         activityId,

@@ -160,6 +160,8 @@ class _ChoicesByDifficultyScreen extends StatelessWidget {
                 separatorBuilder: (_, __) => const SizedBox(height: 14),
                 itemBuilder: (context, index) {
                   final scenario = scenarios[index];
+                  final cost =
+                      UserProgressProvider.choiceUnlockCostFor(scenario.id);
                   final unlocked = progress.isChoiceUnlocked(scenario.id);
                   final completed = progress.profile.completedActivityIds
                       .contains(scenario.id);
@@ -205,7 +207,8 @@ class _ChoicesByDifficultyScreen extends StatelessWidget {
                                         ? 'Concluída • jogar de graça'
                                         : unlocked
                                             ? 'Desbloqueada • jogar de graça'
-                                            : 'Desbloquear por 1 ficha',
+                                            : 'Desbloquear por '
+                                                '$cost ${cost == 1 ? 'ficha' : 'fichas'}',
                                     style: Theme.of(context)
                                         .textTheme
                                         .bodySmall

@@ -84,9 +84,17 @@ void main() {
     expect(storage.saved!.tokenBalance, 0);
   });
 
-  test('desconta exatamente uma ficha e não altera os pontos', () async {
-    final storage = MemoryUserStorage();
-    storage.saved = UserProfile.initial.copyWith(score: 45, tokenBalance: 2);
+  test('cenário médio custa duas fichas e não altera os pontos', () async {
+    final insufficient =
+        await _progressWithTokens(MemoryUserStorage(), tokens: 1);
+    expect(
+      await insufficient.unlockChoice('choice_gift'),
+      ChoiceUnlockResult.insufficientTokens,
+    );
+    expect(insufficient.tokenBalance, 1);
+
+    final storage = MemoryUserStorage()
+      ..saved = UserProfile.initial.copyWith(score: 45, tokenBalance: 2);
     final progress = UserProgressProvider(storage: storage);
     await progress.load();
 
@@ -94,16 +102,16 @@ void main() {
       await progress.unlockChoice('choice_gift'),
       ChoiceUnlockResult.unlocked,
     );
-    expect(progress.tokenBalance, 1);
+    expect(progress.tokenBalance, 0);
     expect(progress.profile.score, 45);
     expect(progress.isChoiceUnlocked('choice_gift'), isTrue);
-    expect(storage.saved!.tokenBalance, 1);
+    expect(storage.saved!.tokenBalance, 0);
     expect(storage.saved!.unlockedChoiceIds, contains('choice_gift'));
   });
 
   test('repetir um cenário desbloqueado não cobra novamente', () async {
     final storage = MemoryUserStorage();
-    final progress = await _progressWithTokens(storage, tokens: 2);
+    final progress = await _progressWithTokens(storage, tokens: 4);
 
     expect(
       await progress.unlockChoice('choice_promotion'),
@@ -113,7 +121,7 @@ void main() {
       await progress.unlockChoice('choice_promotion'),
       ChoiceUnlockResult.alreadyUnlocked,
     );
-    expect(progress.tokenBalance, 1);
+    expect(progress.tokenBalance, 2);
   });
 
   test('compras diferentes não podem deixar o saldo negativo', () async {
@@ -176,7 +184,7 @@ void main() {
 
   test('desbloqueio persiste ao reiniciar o provider', () async {
     final storage = MemoryUserStorage();
-    final first = await _progressWithTokens(storage, tokens: 2);
+    final first = await _progressWithTokens(storage, tokens: 3);
 
     expect(
       await first.unlockChoice('choice_saving_goal'),
@@ -185,13 +193,13 @@ void main() {
     final second = UserProgressProvider(storage: storage);
     await second.load();
 
-    expect(second.tokenBalance, 1);
+    expect(second.tokenBalance, 0);
     expect(second.isChoiceUnlocked('choice_saving_goal'), isTrue);
     expect(
       await second.unlockChoice('choice_saving_goal'),
       ChoiceUnlockResult.alreadyUnlocked,
     );
-    expect(second.tokenBalance, 1);
+    expect(second.tokenBalance, 0);
   });
 
   test('se salvar falhar, não debita nem libera a situação', () async {
@@ -210,7 +218,7 @@ void main() {
 
   test('dois toques durante o salvamento não cobram duas vezes', () async {
     final storage = _SlowStorage();
-    final progress = await _progressWithTokens(storage, tokens: 2);
+    final progress = await _progressWithTokens(storage, tokens: 4);
 
     final first = progress.unlockChoice('choice_gift');
     await storage.started.future;
@@ -228,8 +236,8 @@ void main() {
     storage.release.complete();
     expect(await first, ChoiceUnlockResult.unlocked);
     expect(progress.isChoiceUnlockInProgress, isFalse);
-    expect(progress.tokenBalance, 1);
-    expect(storage.saved!.tokenBalance, 1);
+    expect(progress.tokenBalance, 2);
+    expect(storage.saved!.tokenBalance, 2);
     expect(progress.profile.unlockedChoiceIds, hasLength(1));
   });
 }
